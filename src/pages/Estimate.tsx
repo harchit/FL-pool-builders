@@ -126,17 +126,17 @@ const Estimate = () => {
     },
     {
       id: 3,
-      title: "How large a radius do you serve? (miles)",
-      field: "radius",
-      type: "text",
-      placeholder: "e.g. 50"
-    },
-    {
-      id: 4,
       title: "What market do you serve (city)?",
       field: "market",
       type: "text",
       placeholder: "Enter your primary service city"
+    },
+    {
+      id: 4,
+      title: "How large a radius do you serve? (miles)",
+      field: "radius",
+      type: "text",
+      placeholder: "e.g. 50"
     }
   ];
 
