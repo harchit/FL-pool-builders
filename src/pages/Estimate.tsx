@@ -421,14 +421,14 @@ const Estimate = () => {
           <div className="flex flex-col items-center">
             <Link to="/" className="flex items-center gap-3 group">
               <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center p-1 shadow-lg overflow-hidden border border-white/20">
-                <img src="/logo-new.jpg" alt="Aquavida Logo" className="h-full w-full object-contain scale-[1.65]" />
+                <img src="/logo-new.jpg" alt="Estimate Hub Logo" className="h-full w-full object-contain scale-[1.65]" />
               </div>
               <div className="flex flex-col text-left">
                 <span className="text-xl font-extrabold text-white tracking-tight leading-none mb-0.5">
-                  Aquavida
+                  Estimate Hub
                 </span>
                 <span className="text-[11px] font-serif font-bold italic uppercase tracking-wider text-white leading-none">
-                  Pools & Spas
+                  Pool Partnerships
                 </span>
               </div>
             </Link>
