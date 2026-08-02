@@ -326,7 +326,7 @@ const Estimate = () => {
       </section>
 
       {/* Form Section */}
-      <section className="pb-8 px-6 relative -mt-8 z-20">
+      <section className="pb-8 px-6 relative -mt-16 z-20">
         <div className={`mx-auto bg-white rounded-3xl shadow-2xl border border-slate-100 p-5 md:p-6 flex flex-col transition-all duration-500 ${isCompleted ? 'max-w-2xl' : 'max-w-xl'}`}>
           
           {isProcessing ? (
