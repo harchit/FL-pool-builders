@@ -410,6 +410,7 @@ const Estimate = () => {
                     <div className="space-y-4">
                       <Input
                         id={currentQuestion.field}
+                        inputMode={["capacity", "radius"].includes(currentQuestion.field) ? "numeric" : "text"}
                         placeholder={currentQuestion.placeholder}
                         value={formData[currentQuestion.field as keyof typeof formData]}
                         onChange={handleInputChange}
