@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Link, useLocation } from "react-router-dom";
 import { 
   ShieldCheck, 
   Sparkles, 
@@ -50,7 +49,8 @@ const initialFormData = {
   radius: "",
   market: "",
   firstName: "",
-  phone: ""
+  phone: "",
+  zipCode: ""
 };
 
 const getSavedState = () => {
@@ -147,7 +147,12 @@ const Estimate = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
-    setFormData(prev => ({ ...prev, [id]: value }));
+    if (id === "zipCode") {
+      const numericValue = value.replace(/[^\d]/g, "").slice(0, 5);
+      setFormData(prev => ({ ...prev, [id]: numericValue }));
+    } else {
+      setFormData(prev => ({ ...prev, [id]: value }));
+    }
   };
 
   const handleNext = () => {
@@ -165,7 +170,7 @@ const Estimate = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.phone) {
+    if (!formData.firstName || !formData.phone || !formData.zipCode) {
       toast({
         title: "Incomplete details",
         description: "Please fill in all the required contact fields.",
@@ -187,6 +192,7 @@ const Estimate = () => {
           "_subject": `New Pool Builder Partner Application - ${formData.firstName}`,
           "First Name": formData.firstName,
           "Phone": formData.phone,
+          "Zip Code": formData.zipCode,
           "Builds Gunite": formData.buildsGunite,
           "Monthly Capacity": formData.capacity,
           "Service Radius": formData.radius,
@@ -441,20 +447,37 @@ const Estimate = () => {
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <Label htmlFor="phone" className="text-slate-700 font-semibold text-sm">Phone Number</Label>
-                    <Input 
-                      id="phone" 
-                      name="phone"
-                      type="tel" 
-                      inputMode="tel"
-                      placeholder="(214) 770-5168" 
-                      required 
-                      autoComplete="tel"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      className="rounded-xl py-2.5 h-11 text-sm" 
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="phone" className="text-slate-700 font-semibold text-sm">Phone Number</Label>
+                      <Input 
+                        id="phone" 
+                        name="phone"
+                        type="tel" 
+                        inputMode="tel"
+                        placeholder="(214) 770-5168" 
+                        required 
+                        autoComplete="tel"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        className="rounded-xl py-2.5 h-11 text-sm" 
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="zipCode" className="text-slate-700 font-semibold text-sm">Zip Code</Label>
+                      <Input 
+                        id="zipCode" 
+                        name="zipCode"
+                        type="text" 
+                        inputMode="numeric"
+                        placeholder="75201" 
+                        required 
+                        autoComplete="postal-code"
+                        value={formData.zipCode}
+                        onChange={handleInputChange}
+                        className="rounded-xl py-2.5 h-11 text-sm" 
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-auto pt-4">
