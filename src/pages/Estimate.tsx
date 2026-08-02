@@ -421,7 +421,7 @@ const Estimate = () => {
                         value={formData[currentQuestion.field as keyof typeof formData]}
                         onChange={handleInputChange}
                         autoComplete={currentQuestion.field === "market" ? "address-level2" : "off"}
-                        className="rounded-xl py-6 h-14 text-lg"
+                        className="rounded-xl py-6 h-14 text-lg placeholder:italic placeholder:text-slate-400/20"
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleNext();
                         }}
@@ -452,7 +452,7 @@ const Estimate = () => {
                         autoComplete="given-name"
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        className="rounded-xl py-3 h-14 text-base" 
+                        className="rounded-xl py-3 h-14 text-base placeholder:italic placeholder:text-slate-400/20" 
                       />
                     </div>
 
@@ -468,7 +468,7 @@ const Estimate = () => {
                         autoComplete="tel"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="rounded-xl py-3 h-14 text-base" 
+                        className="rounded-xl py-3 h-14 text-base placeholder:italic placeholder:text-slate-400/20" 
                       />
                     </div>
 
@@ -484,7 +484,7 @@ const Estimate = () => {
                         autoComplete="postal-code"
                         value={formData.zipCode}
                         onChange={handleInputChange}
-                        className="rounded-xl py-3 h-14 text-base" 
+                        className="rounded-xl py-3 h-14 text-base placeholder:italic placeholder:text-slate-400/20" 
                       />
                     </div>
                   </div>
