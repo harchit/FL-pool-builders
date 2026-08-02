@@ -303,7 +303,8 @@ const Estimate = () => {
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight max-w-3xl drop-shadow-md">
-            Florida Solo Pool Builders Program <br/> Apply Below
+            <span className="text-[#7AD1E4]">Florida Solo Pool Builders Program</span> <br/>
+            APPLY BELOW
           </h1>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 max-w-3xl w-full">
@@ -328,7 +329,7 @@ const Estimate = () => {
       </section>
 
       {/* Form Section */}
-      <section className="pb-8 px-6 relative -mt-6 z-20">
+      <section className="pb-8 px-6 relative mt-4 z-20">
         <div className={`mx-auto bg-white rounded-3xl shadow-2xl border border-slate-100 p-5 md:p-6 flex flex-col transition-all duration-500 ${isCompleted ? 'max-w-2xl' : 'max-w-xl'}`}>
           
           {isProcessing ? (
