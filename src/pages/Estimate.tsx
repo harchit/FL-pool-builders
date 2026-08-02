@@ -306,7 +306,7 @@ const Estimate = () => {
             </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight max-w-3xl drop-shadow-md">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight max-w-4xl drop-shadow-md">
             <span className="text-[#7AD1E4]">Florida Solo Pool Builders Program</span> <br/>
             APPLY BELOW
           </h1>
