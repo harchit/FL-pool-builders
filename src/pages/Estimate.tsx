@@ -442,8 +442,8 @@ const Estimate = () => {
                   </h2>
 
                   <div className="space-y-4">
-                    <div className="space-y-1">
-                      <Label htmlFor="firstName" className="text-slate-700 font-semibold text-sm">First Name</Label>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="firstName" className="text-slate-700 font-semibold text-base">First Name</Label>
                       <Input 
                         id="firstName" 
                         name="firstName"
@@ -452,12 +452,12 @@ const Estimate = () => {
                         autoComplete="given-name"
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        className="rounded-xl py-2.5 h-11 text-sm" 
+                        className="rounded-xl py-3 h-14 text-base" 
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <Label htmlFor="phone" className="text-slate-700 font-semibold text-sm">Phone Number</Label>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="phone" className="text-slate-700 font-semibold text-base">Phone Number</Label>
                       <Input 
                         id="phone" 
                         name="phone"
@@ -468,12 +468,12 @@ const Estimate = () => {
                         autoComplete="tel"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="rounded-xl py-2.5 h-11 text-sm" 
+                        className="rounded-xl py-3 h-14 text-base" 
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <Label htmlFor="zipCode" className="text-slate-700 font-semibold text-sm">Zip Code</Label>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="zipCode" className="text-slate-700 font-semibold text-base">Zip Code</Label>
                       <Input 
                         id="zipCode" 
                         name="zipCode"
@@ -484,7 +484,7 @@ const Estimate = () => {
                         autoComplete="postal-code"
                         value={formData.zipCode}
                         onChange={handleInputChange}
-                        className="rounded-xl py-2.5 h-11 text-sm" 
+                        className="rounded-xl py-3 h-14 text-base" 
                       />
                     </div>
                   </div>
