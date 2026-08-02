@@ -6,7 +6,6 @@ import FloatingCallButton from "@/components/FloatingCallButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "react-router-dom";
 import { 
@@ -22,14 +21,15 @@ import {
   FileText,
   ClipboardList,
   Calendar,
-  MapPin
+  MapPin,
+  CheckCircle2,
+  HardHat
 } from "lucide-react";
 
-// Declaring standard window.fbq and Cal type helper
+// Declaring standard window.fbq type helper
 declare global {
   interface Window {
     fbq?: (...args: any[]) => void;
-    Cal?: any;
   }
 }
 
@@ -37,20 +37,20 @@ interface Question {
   id: number;
   title: string | React.ReactNode;
   field: string;
-  options: { label: string; value: string }[];
+  type: "options" | "text";
+  options?: { label: string; value: string }[];
+  placeholder?: string;
 }
 
-const SESSION_STORAGE_KEY = "aquavida_estimate_state";
+const SESSION_STORAGE_KEY = "pool_builders_program_state";
 
 const initialFormData = {
-  poolType: "concrete", 
-  motivation: "",
-  budget: "",
-  timeframe: "",
+  buildsGunite: "",
+  capacity: "",
+  licensed: "",
+  market: "",
   firstName: "",
-  phone: "",
-  zipCode: "",
-  projectDetails: ""
+  phone: ""
 };
 
 const getSavedState = () => {
@@ -58,15 +58,10 @@ const getSavedState = () => {
     const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      // Clear out if saved state contains debug data
-      if (parsed.formData?.firstName?.includes("Debug")) {
-        sessionStorage.removeItem(SESSION_STORAGE_KEY);
-        return null;
-      }
       return parsed;
     }
   } catch (e) {
-    console.error("Error reading saved estimate state:", e);
+    console.error("Error reading saved state:", e);
   }
   return null;
 };
@@ -83,10 +78,10 @@ const Estimate = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
 
-  // Save partial form progress to sessionStorage (excluding debug state & completed state)
+  // Save partial form progress to sessionStorage
   useEffect(() => {
     try {
-      if (!isCompleted && !formData.firstName?.includes("Debug")) {
+      if (!isCompleted) {
         sessionStorage.setItem(
           SESSION_STORAGE_KEY,
           JSON.stringify({ step, formData })
@@ -95,147 +90,58 @@ const Estimate = () => {
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
       }
     } catch (e) {
-      console.error("Error saving estimate state:", e);
+      console.error("Error saving state:", e);
     }
   }, [step, formData, isCompleted]);
 
   // Set the page title
   useEffect(() => {
-    document.title = "Free Custom Pool Estimate";
+    document.title = "Florida Solo Pool Builders Program";
   }, []);
 
-  // Debug mode listener
+  // Track PageView
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    if (params.get('debug') === 'success') {
-      setFormData({
-        firstName: "John (Debug)",
-        phone: "5555555555",
-        zipCode: "75201",
-        motivation: "all-of-the-above",
-        budget: "105k-120k",
-        timeframe: "this-month",
-        poolType: "concrete",
-        projectDetails: "Debug project details."
-      });
-      setIsCompleted(true);
-    }
-  }, [location.search]);
-
-  // Track PageView on component mount for accurate SPA analytics
-  useEffect(() => {
-    console.log("Triggering FB Pixel: PageView (Estimate Page)");
     if (window.fbq) {
       window.fbq('track', 'PageView');
     }
   }, []);
 
-  // Initialize Cal.com when completed
-  useEffect(() => {
-    if (isCompleted) {
-      (function (C, A, L) { 
-        let p = function (a: any, ar: any) { a.q.push(ar); }; 
-        let d = C.document; 
-        C.Cal = C.Cal || function () { 
-          let cal = C.Cal; 
-          let ar = arguments; 
-          if (!cal.loaded) { 
-            cal.ns = {}; 
-            cal.q = cal.q || []; 
-            d.head.appendChild(d.createElement("script")).src = A; 
-            cal.loaded = true; 
-          } 
-          if (ar[0] === L) { 
-            const api: any = function () { p(api, arguments); }; 
-            const namespace = ar[1]; 
-            api.q = api.q || []; 
-            if(typeof namespace === "string"){
-              cal.ns[namespace] = cal.ns[namespace] || api;
-              p(cal.ns[namespace], ar);
-              p(cal, ["initNamespace", namespace]);
-            } else p(cal, ar); 
-            return;
-          } 
-          p(cal, ar); 
-        }; 
-      })(window as any, "https://app.cal.com/embed/embed.js", "init");
-
-      if (window.Cal) {
-        window.Cal("init", "30min", {origin:"https://app.cal.com"});
-        window.Cal.config = window.Cal.config || {};
-        window.Cal.config.forwardQueryParams = true;
-
-        window.Cal.ns["30min"]("ui", {"theme":"light","hideEventTypeDetails":false,"layout":"month_view"});
-      }
-    }
-  }, [isCompleted]);
-
-  // Custom budget options and labels
-  const budgetTitleSuffix = " (Custom in-ground pools typically range from $75,000 - $120,000+)";
-  const budgetOptions = [
-    { label: "$75,000 - $90,000", value: "75k-90k" },
-    { label: "$90,000 - $105,000", value: "90k-105k" },
-    { label: "$105,000 - $120,000", value: "105k-120k" },
-    { label: "$120,000+", value: "120k-plus" }
-  ];
-
   const questions: Question[] = [
     {
       id: 1,
-      title: "What's the primary goal with your pool?",
-      field: "motivation",
+      title: "Do you build gunite pools?",
+      field: "buildsGunite",
+      type: "options",
       options: [
-        { label: "Increasing home value", value: "home-value" },
-        { label: "Family entertainment", value: "family-entertainment" },
-        { label: "Aesthetics", value: "aesthetics" },
-        { label: "All of the above", value: "all-of-the-above" }
+        { label: "Yes", value: "yes" },
+        { label: "I do pool maintenance", value: "maintenance" }
       ]
     },
     {
       id: 2,
-      title: "When is construction planned?",
-      field: "timeframe",
-      options: [
-        { label: "This week", value: "this-week" },
-        { label: "This month", value: "this-month" },
-        { label: "Next Month", value: "next-month" },
-        { label: "No Preference", value: "no-preference" }
-      ]
+      title: "How many gunite new-builds can you handle per month?",
+      field: "capacity",
+      type: "text",
+      placeholder: "max capacity"
     },
     {
       id: 3,
-      title: (
-        <span>
-          What's your estimated project budget?
-          <span className="block mt-2 text-sm font-semibold text-blue-600 bg-blue-50/70 border border-blue-100 py-2 px-3 rounded-xl">
-            {budgetTitleSuffix}
-          </span>
-          <Link 
-            to="/financing" 
-            onClick={(e) => e.stopPropagation()}
-            className="block mt-1.5 text-xs italic font-normal text-slate-500 hover:text-blue-600 hover:underline transition-colors text-center"
-          >
-            Click to view financing partners
-          </Link>
-        </span>
-      ),
-      field: "budget",
-      options: budgetOptions
+      title: "Are you a licensed?",
+      field: "licensed",
+      type: "options",
+      options: [
+        { label: "Yes", value: "yes" },
+        { label: "Not yet, working on it", value: "no-working-on-it" }
+      ]
+    },
+    {
+      id: 4,
+      title: "What market do you serve (city)?",
+      field: "market",
+      type: "text",
+      placeholder: "Enter your primary service city"
     }
   ];
-
-  // Helper to resolve the label for any specific field
-  const getLabelForField = (field: string) => {
-    const val = formData[field as keyof typeof formData];
-    if (!val) return "Unspecified";
-    
-    // Find the question for this field
-    const question = questions.find(q => q.field === field);
-    if (!question) return val; // Fallback if question not found
-    
-    const match = question.options.find(opt => opt.value === val);
-    return match ? match.label : val;
-  };
 
   const handleOptionSelect = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -244,48 +150,28 @@ const Estimate = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
-    
-    if (id === "zipCode") {
-      // Only allow numbers for zip code to maintain number pad consistency
-      const numericValue = value.replace(/[^\d]/g, "").slice(0, 5);
-      setFormData(prev => ({ ...prev, [id]: numericValue }));
-    } else {
-      // Raw input for other fields including phone
-      setFormData(prev => ({ ...prev, [id]: value }));
+    setFormData(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleNext = () => {
+    const currentQuestion = questions[step - 1];
+    if (currentQuestion.type === "text" && !formData[currentQuestion.field as keyof typeof formData]) {
+      toast({
+        title: "Field required",
+        description: "Please provide an answer to proceed.",
+        variant: "destructive"
+      });
+      return;
     }
+    setStep(prev => prev + 1);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.phone || !formData.zipCode) {
+    if (!formData.firstName || !formData.phone) {
       toast({
         title: "Incomplete details",
         description: "Please fill in all the required contact fields.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    // Phone validation check
-    const digitsOnlyPhone = formData.phone.replace(/[^\d]/g, "");
-    const finalDigits = (digitsOnlyPhone.length === 11 && digitsOnlyPhone.startsWith("1")) 
-      ? digitsOnlyPhone.slice(1) 
-      : digitsOnlyPhone;
-
-    // Check for minimum length and against all-zeros
-    if (finalDigits.length < 10) {
-      toast({
-        title: "Invalid phone number",
-        description: "Please enter a valid phone number.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (/^0+$/.test(finalDigits)) {
-      toast({
-        title: "Invalid phone number",
-        description: "Please enter a valid phone number (cannot be all zeros).",
         variant: "destructive"
       });
       return;
@@ -301,14 +187,13 @@ const Estimate = () => {
           "Accept": "application/json"
         },
         body: JSON.stringify({
-          "_subject": `New DFW Pool Lead - ${formData.firstName}`,
+          "_subject": `New Pool Builder Partner Application - ${formData.firstName}`,
           "First Name": formData.firstName,
           "Phone": formData.phone,
-          "Zip Code": formData.zipCode,
-          "Primary Goal": getLabelForField("motivation"),
-          "Estimated Budget": getLabelForField("budget"),
-          "Target Timeframe": getLabelForField("timeframe"),
-          "Project Details": formData.projectDetails || "None provided",
+          "Builds Gunite": formData.buildsGunite,
+          "Monthly Capacity": formData.capacity,
+          "Licensed": formData.licensed,
+          "Service Market": formData.market,
           "_honey": "",
           "_captcha": "false"
         })
@@ -320,46 +205,27 @@ const Estimate = () => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          firstName: formData.firstName,
-          phone: formData.phone,
-          zipCode: formData.zipCode,
-          poolType: formData.poolType,
-          motivation: getLabelForField("motivation"),
-          budget: getLabelForField("budget"),
-          timeframe: getLabelForField("timeframe"),
-          projectDetails: formData.projectDetails,
-          qualified: true,
+          ...formData,
+          source: "Pool Builders Program",
           submittedAt: new Date().toISOString()
         })
       });
 
-      const [formSubmitResponse] = await Promise.all([
-        formSubmitPromise,
-        makeWebhookPromise
-      ]);
-
-      if (!formSubmitResponse.ok) {
-        throw new Error("Failed to send lead details.");
-      }
+      await Promise.all([formSubmitPromise, makeWebhookPromise]);
 
       setIsSubmitting(false);
       setIsProcessing(true);
-      // Brief loading screen transition
       await new Promise(resolve => setTimeout(resolve, 800));
       setIsProcessing(false);
       setIsCompleted(true);
 
       if (window.fbq) {
-        window.fbq("track", "Lead", {
-          content_name: "Pool Estimate Quote",
-          predicted_pool_type: formData.poolType,
-          zip_code: formData.zipCode
-        });
+        window.fbq("track", "Lead", { content_name: "Pool Builder Application" });
       }
 
       toast({
-        title: "Estimate Requested!",
-        description: "Your configurations have been forwarded successfully.",
+        title: "Application Submitted!",
+        description: "We will be in touch shortly.",
       });
 
     } catch (error) {
@@ -368,7 +234,7 @@ const Estimate = () => {
       setIsCompleted(true);
       toast({
         title: "Warning",
-        description: "Delivery delay. A representative will contact you.",
+        description: "Submission encountered an issue. A representative will contact you.",
         variant: "destructive"
       });
     }
@@ -380,46 +246,48 @@ const Estimate = () => {
     }
   };
 
-  const currentProgress = (step / 4) * 100;
+  const currentProgress = (step / 5) * 100;
 
   const howItWorksSteps = [
     {
-      icon: <ClipboardList className="h-5 w-5 text-blue-600" />,
+      icon: ClipboardList,
       title: "Submit Details",
-      description: "Provide details about your pool project including primary goal, timeline, budget, and contact info."
+      description: "Provide details about your capacity as a pool builder. Market, qualifications etc"
     },
     {
-      icon: <Phone className="h-5 w-5 text-blue-600" />,
-      title: "Initial Follow-Up",
-      description: "Our rep Harry will immediately ring you to book your in-person estimate within the next 48 hours."
+      icon: Phone,
+      title: "Initial Call",
+      description: "Our rep Harry will immediately ring you to discuss a partnership."
     },
     {
-      icon: <Ruler className="h-5 w-5 text-blue-600" />,
-      title: "On-site Visit",
-      description: "Our estimator will meet you in person to take measurements and collect job scope and timeline details."
+      icon: Zap,
+      title: "Partnership Run",
+      description: "If selected, we will provide you with consistent weekly pool estimate appointments in your service area at no cost to you."
     },
     {
-      icon: <FileText className="h-5 w-5 text-blue-600" />,
-      title: "Full Proposal",
-      description: "Receive a complete project proposal with an accurate quote and digital render within 18 hours of our on-site visit"
+      icon: CheckCircle2,
+      title: "Deal Closings",
+      description: "You provide leads with a full proposal and quote, and we take a percentage of the contract value at close, using the customer's initial deposit."
     }
   ];
 
+  const currentQuestion = step <= 4 ? questions[step - 1] : null;
+
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Compact Hero Section */}
+      {/* Hero Section */}
       <section className="relative pt-8 pb-7 lg:pt-10 lg:pb-8 overflow-hidden flex flex-col items-center text-center justify-center bg-slate-950 text-white">
         <div className="absolute inset-0 z-0">
           <img 
             src="/estimate-hero-bg.jpg" 
-            alt="Luxury Custom Pool Construction Background" 
+            alt="Pool Construction Background" 
             className="w-full h-full object-cover opacity-50"
           />
         </div>
 
         <div className="max-w-4xl mx-auto px-6 relative z-10 w-full flex flex-col items-center gap-3.5">
           <div className="flex flex-col items-center">
-            <Link to="/" className="flex items-center gap-3 group">
+            <div className="flex items-center gap-3 group">
               <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center p-1 shadow-lg overflow-hidden border border-white/20">
                 <img src="/logo-new.jpg" alt="Estimate Hub Logo" className="h-full w-full object-contain scale-[1.65]" />
               </div>
@@ -431,39 +299,35 @@ const Estimate = () => {
                   Pool Partnerships
                 </span>
               </div>
-            </Link>
+            </div>
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight max-w-3xl drop-shadow-md">
-            Receive a <span className="text-[#7AD1E4]">No-Cost Pool Estimate</span> in DFW in <span className="underline italic">18hrs</span>
+            Florida Solo Pool Builders Program <br/> Apply Below
           </h1>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 max-w-3xl w-full">
             <div className="flex min-h-[2.5rem] items-center justify-center gap-1.5 px-2 min-[400px]:px-4 py-1.5 bg-slate-950/60 backdrop-blur-md rounded-full border border-white/15 text-[10px] min-[400px]:text-xs font-semibold w-full text-center leading-tight">
               <ShieldCheck className="h-3.5 w-3.5 text-[#7AD1E4] shrink-0" />
-              On-Site Visits
-            </div>
-            <div className="flex min-h-[2.5rem] items-center justify-center gap-1.5 px-2 min-[400px]:px-4 py-1.5 bg-slate-950/60 backdrop-blur-md rounded-full border border-white/15 text-[10px] min-[400px]:text-xs font-semibold w-full text-center leading-tight">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#7AD1E4] shrink-0" />
-              No hidden fees
+              0 Up-front fees
             </div>
             <div className="flex min-h-[2.5rem] items-center justify-center gap-1.5 px-2 min-[400px]:px-4 py-1.5 bg-slate-950/60 backdrop-blur-md rounded-full border border-white/15 text-[10px] min-[400px]:text-xs font-semibold w-full text-center leading-tight">
               <Zap className="h-3.5 w-3.5 text-[#7AD1E4] shrink-0" />
-              Competitive Bids
+              Commission on Close
             </div>
             <div className="flex min-h-[2.5rem] items-center justify-center gap-1.5 px-2 min-[400px]:px-4 py-1.5 bg-slate-950/60 backdrop-blur-md rounded-full border border-white/15 text-[10px] min-[400px]:text-xs font-semibold w-full text-center leading-tight">
-              <MapPin className="h-3.5 w-3.5 text-[#7AD1E4] shrink-0" />
-              DFW and beyond
+              <Calendar className="h-3.5 w-3.5 text-[#7AD1E4] shrink-0" />
+              Weekly Estimates
+            </div>
+            <div className="flex min-h-[2.5rem] items-center justify-center gap-1.5 px-2 min-[400px]:px-4 py-1.5 bg-slate-950/60 backdrop-blur-md rounded-full border border-white/15 text-[10px] min-[400px]:text-xs font-semibold w-full text-center leading-tight">
+              <HardHat className="h-3.5 w-3.5 text-[#7AD1E4] shrink-0" />
+              Pre-Vetted Leads
             </div>
           </div>
-
-          <p className="text-white text-sm italic flex items-center gap-1.5 drop-shadow-sm">
-            Full Proposal + Render delivered in 18hrs
-          </p>
         </div>
       </section>
 
-      {/* Multi-step card container */}
+      {/* Form Section */}
       <section className="pb-8 px-6 relative -mt-6 z-20">
         <div className={`mx-auto bg-white rounded-3xl shadow-2xl border border-slate-100 p-5 md:p-6 flex flex-col transition-all duration-500 ${isCompleted ? 'max-w-2xl' : 'max-w-xl'}`}>
           
@@ -477,8 +341,8 @@ const Estimate = () => {
                 </div>
               </div>
               <div className="text-center space-y-3">
-                <h3 className="text-2xl font-bold text-slate-900">Analyzing Project Scope...</h3>
-                <p className="text-slate-500 font-medium">Matching your details with our project managers.</p>
+                <h3 className="text-2xl font-bold text-slate-900">Reviewing Qualifications...</h3>
+                <p className="text-slate-500 font-medium">Matching your profile with our program requirements.</p>
               </div>
             </div>
           ) : !isCompleted ? (
@@ -495,7 +359,7 @@ const Estimate = () => {
                   <ArrowLeft className="h-4 w-4" />
                   Back
                 </button>
-                <span>Question {step === 4 ? 4 : step} of 4</span>
+                <span>Step {step} of 5</span>
               </div>
 
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
@@ -505,68 +369,65 @@ const Estimate = () => {
                 />
               </div>
 
-              {step <= 3 ? (
+              {step <= 4 && currentQuestion ? (
                 <div className="flex-1">
-                  <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-3.5 leading-snug">
-                    {questions[step - 1].title}
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">
+                    {currentQuestion.title}
                   </h2>
 
-                  {/* Conditional Value Blurb for Step 2 */}
-                  {step === 2 && formData.motivation === "home-value" && (
-                    <div className="mb-4 -mt-1 py-2 px-3 bg-blue-50/70 border border-blue-100 rounded-xl text-sm font-semibold text-blue-600 animate-in fade-in slide-in-from-top-2 duration-500 flex items-center gap-3">
-                      In-ground pools can add 5-8% to your home's value
+                  {currentQuestion.type === "options" ? (
+                    <div className="flex flex-col gap-2">
+                      {currentQuestion.options?.map((opt, index) => {
+                        const isSelected = formData[currentQuestion.field as keyof typeof formData] === opt.value;
+                        return (
+                          <button
+                            key={index}
+                            onClick={() => handleOptionSelect(currentQuestion.field, opt.value)}
+                            className={`w-full flex items-center justify-between text-left p-3.5 md:p-4 rounded-2xl border-2 transition-all group ${
+                              isSelected 
+                              ? "bg-blue-50/50 border-blue-600 shadow-md shadow-blue-50" 
+                              : "bg-white border-slate-100 hover:border-blue-200 hover:bg-slate-50/40"
+                            }`}
+                          >
+                            <span className={`font-semibold text-lg md:text-xl ${
+                              isSelected ? "text-blue-700" : "text-slate-800"
+                            }`}>
+                              {opt.label}
+                            </span>
+                            <ChevronRight className={`h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 ${
+                              isSelected ? "text-blue-600" : "text-slate-300"
+                            }`} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <Input
+                        id={currentQuestion.field}
+                        placeholder={currentQuestion.placeholder}
+                        value={formData[currentQuestion.field as keyof typeof formData]}
+                        onChange={handleInputChange}
+                        autoComplete={currentQuestion.field === "market" ? "address-level2" : "off"}
+                        className="rounded-xl py-6 h-14 text-lg"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleNext();
+                        }}
+                      />
+                      <Button 
+                        onClick={handleNext}
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl h-14 text-lg font-bold"
+                      >
+                        Next
+                      </Button>
                     </div>
                   )}
-
-                  <div className="flex flex-col gap-2">
-                    {questions[step - 1].options.map((opt, index) => {
-                      const isSelected = formData[questions[step - 1].field as keyof typeof formData] === opt.value;
-                      return (
-                        <button
-                          key={index}
-                          onClick={() => handleOptionSelect(questions[step - 1].field, opt.value)}
-                          className={`w-full flex items-center justify-between text-left p-3.5 md:p-4 rounded-2xl border-2 transition-all group ${
-                            isSelected 
-                            ? "bg-blue-50/50 border-blue-600 shadow-md shadow-blue-50" 
-                            : "bg-white border-slate-100 hover:border-blue-200 hover:bg-slate-50/40"
-                          }`}
-                        >
-                          <span className={`font-semibold text-lg md:text-xl ${
-                            isSelected ? "text-blue-700" : "text-slate-800"
-                          }`}>
-                            {opt.label}
-                          </span>
-                          <ChevronRight className={`h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 ${
-                            isSelected ? "text-blue-600" : "text-slate-300"
-                          }`} />
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex-1 flex flex-col gap-4">
-                  <div className="flex flex-col gap-1">
-                    <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug">
-                      Who's the decision maker?
-                    </h2>
-
-                    {/* Preview of submitted answers */}
-                    <div className="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-100 p-2.5 rounded-xl mb-1">
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">GOAL</span>
-                        <span className="text-xs font-semibold text-slate-700 truncate">{getLabelForField("motivation")}</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Timeframe</span>
-                        <span className="text-xs font-semibold text-slate-700 truncate">{getLabelForField("timeframe")}</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Budget</span>
-                        <span className="text-xs font-semibold text-slate-700 truncate">{getLabelForField("budget")}</span>
-                      </div>
-                    </div>
-                  </div>
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug">
+                    Contact details
+                  </h2>
 
                   <div className="space-y-1">
                     <Label htmlFor="firstName" className="text-slate-700 font-semibold text-sm">First Name</Label>
@@ -578,53 +439,23 @@ const Estimate = () => {
                       autoComplete="given-name"
                       value={formData.firstName}
                       onChange={handleInputChange}
-                      className="rounded-xl py-2.5 h-11 text-sm placeholder:italic placeholder:text-slate-300/60 placeholder:font-normal" 
+                      className="rounded-xl py-2.5 h-11 text-sm" 
                     />
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <Label htmlFor="phone" className="text-slate-700 font-semibold text-sm">Phone Number</Label>
-                      <Input 
-                        id="phone" 
-                        name="phone"
-                        type="tel" 
-                        inputMode="tel"
-                        placeholder="(214) 770-5168" 
-                        required 
-                        autoComplete="tel"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        className="rounded-xl py-2.5 h-11 text-sm placeholder:italic placeholder:text-slate-300/60 placeholder:font-normal" 
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="zipCode" className="text-slate-700 font-semibold text-sm">Zip Code</Label>
-                      <Input 
-                        id="zipCode" 
-                        name="zipCode"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        placeholder="75201" 
-                        required 
-                        autoComplete="postal-code"
-                        value={formData.zipCode}
-                        onChange={handleInputChange}
-                        className="rounded-xl py-2.5 h-11 text-sm placeholder:italic placeholder:text-slate-300/60 placeholder:font-normal" 
-                    />
-                    </div>
                   </div>
 
                   <div className="space-y-1">
-                    <Label htmlFor="projectDetails" className="text-slate-700 font-semibold text-sm">Project Details (Optional)</Label>
-                    <Textarea 
-                      id="projectDetails" 
-                      name="projectDetails"
-                      placeholder="Tell us about your vision, site conditions, or special features..." 
-                      value={formData.projectDetails}
+                    <Label htmlFor="phone" className="text-slate-700 font-semibold text-sm">Phone Number</Label>
+                    <Input 
+                      id="phone" 
+                      name="phone"
+                      type="tel" 
+                      inputMode="tel"
+                      placeholder="(214) 770-5168" 
+                      required 
+                      autoComplete="tel"
+                      value={formData.phone}
                       onChange={handleInputChange}
-                      className="rounded-xl min-h-[70px] text-sm placeholder:italic placeholder:text-slate-300/60 placeholder:font-normal" 
+                      className="rounded-xl py-2.5 h-11 text-sm" 
                     />
                   </div>
 
@@ -632,19 +463,9 @@ const Estimate = () => {
                     <Button 
                       type="submit" 
                       disabled={isSubmitting}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-xl font-bold shadow-md shadow-blue-600/20 transition-all active:scale-[0.98] flex justify-center items-center text-center"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl h-14 py-3 text-xl font-bold"
                     >
-                      {isSubmitting ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <Loader2 className="h-5 w-5 animate-spin shrink-0" />
-                          <span>Finalizing Details...</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-center gap-2 text-center">
-                          <span className="whitespace-normal">Submit</span>
-                          <ArrowRight className="h-5 w-5 shrink-0" />
-                        </div>
-                      )}
+                      {isSubmitting ? <Loader2 className="h-6 w-6 animate-spin mx-auto" /> : "Apply Now"}
                     </Button>
                   </div>
                 </form>
@@ -652,52 +473,19 @@ const Estimate = () => {
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-4 animate-in fade-in zoom-in-95 duration-500">
+              <CheckCircle2 className="h-16 w-16 text-green-500" />
               <div className="space-y-1.5">
-                <h3 className="text-3xl font-extrabold text-slate-900">Request Received!</h3>
-                <p className="text-slate-600 text-lg max-w-md leading-relaxed mx-auto">
-                  Thank you, {formData.firstName}! We have captured your specifications.
+                <h3 className="text-3xl font-extrabold text-slate-900">Application Received!</h3>
+                <p className="text-slate-600 text-lg max-w-md mx-auto">
+                  Thank you, {formData.firstName}! Our rep Harry will ring you shortly to discuss a partnership.
                 </p>
               </div>
-              
-              <div className="flex flex-col gap-6 w-full max-w-md items-center">
-                <div className="w-full flex items-center gap-2 px-4 py-2.5 bg-green-50 text-green-700 border border-green-200 rounded-2xl font-bold text-sm shadow-sm leading-relaxed text-left">
-                  Our rep Harry will ring you to discuss your project and book your in-person estimate in the next 48 hours.
-                </div>
-
-                <div className="w-full bg-slate-50 border border-slate-100 p-5 sm:p-6 rounded-2xl text-left text-sm text-slate-500 space-y-4">
-                  <div>
-                    <p className="font-bold text-slate-700 mb-1 border-b border-slate-200 pb-1.5 uppercase tracking-wider text-xs">Project Summary</p>
-                    <p>• <span className="font-semibold text-slate-600">Primary Goal:</span> {getLabelForField("motivation")}</p>
-                    <p>• <span className="font-semibold text-slate-600">Budget Bracket:</span> {getLabelForField("budget")}</p>
-                    <p>• <span className="font-semibold text-slate-600">Target Timeframe:</span> {getLabelForField("timeframe")}</p>
-                    <p>• <span className="font-semibold text-slate-600">Location:</span> {formData.zipCode}</p>
-                  </div>
-
-                  <div className="space-y-2.5 w-full">
-                    <Button 
-                      data-cal-link="harchit-bhatoia-ejf2go/30min"
-                      data-cal-namespace="30min"
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl h-auto py-3.5 px-4 sm:px-6 text-sm sm:text-base md:text-lg font-bold shadow-md shadow-blue-600/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
-                    >
-                      <Calendar className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
-                      <span className="truncate">Book Your Visit</span>
-                    </Button>
-
-                    <Button 
-                      asChild
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl h-auto py-3.5 px-4 sm:px-6 text-sm sm:text-base md:text-lg font-bold shadow-md shadow-blue-600/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
-                    >
-                      <Link to="/financing" className="truncate">
-                        View Financing Partners
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-                
-                <p className="text-xs text-slate-400 italic text-center px-4 leading-relaxed">
-                  Booking your visit now ensures our estimator arrives at a time that works best for your schedule.
-                </p>
-              </div>
+              <Button 
+                onClick={() => window.location.href = "/"}
+                className="mt-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-8"
+              >
+                Back to Home
+              </Button>
             </div>
           )}
 
@@ -707,14 +495,7 @@ const Estimate = () => {
       {/* How It Works Section */}
       <section className="pt-2 pb-20 bg-white">
         <div className="max-w-6xl mx-auto px-6 flex flex-col items-center">
-          <div className="flex flex-col items-center mb-4 text-center">
-            <Link to="/">
-              <img 
-                src="/images/aquavida-full-logo.png" 
-                alt="Aquavida Full Logo" 
-                className="h-12 w-auto object-contain mb-4 hover:opacity-80 transition-opacity"
-              />
-            </Link>
+          <div className="flex flex-col items-center mb-10 text-center">
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">How it works</h2>
           </div>
 
@@ -725,67 +506,17 @@ const Estimate = () => {
                   <div className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white border-2 border-blue-600 text-blue-600 flex items-center justify-center font-bold text-[10px]">
                     {idx + 1}
                   </div>
-                  {React.cloneElement(item.icon as React.ReactElement, { 
-                    className: "h-5 w-5 transition-colors group-hover:text-white" 
-                  })}
+                  <item.icon className="h-5 w-5 text-blue-600 transition-colors group-hover:text-white" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2">{item.title}</h3>
-                <div className="space-y-2">
-                  <p className="text-slate-600 text-sm leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  {item.description}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      {/* Debug shortcut container serving directly as button */}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label="Debug toggle confirmation view"
-        onClick={() => {
-          if (!isCompleted) {
-            setFormData({
-              firstName: "John (Debug)",
-              phone: "(214) 770-5168",
-              zipCode: "75201",
-              motivation: "home-value",
-              budget: "105k-120k",
-              timeframe: "this-month",
-              poolType: "concrete",
-              projectDetails: "Debug dummy project details for testing confirmation view."
-            });
-            setIsCompleted(true);
-          } else {
-            setFormData(initialFormData);
-            setIsCompleted(false);
-          }
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            if (!isCompleted) {
-              setFormData({
-                firstName: "John (Debug)",
-                phone: "(214) 770-5168",
-                zipCode: "75201",
-                motivation: "home-value",
-                budget: "105k-120k",
-                timeframe: "this-month",
-                poolType: "concrete",
-                projectDetails: "Debug dummy project details for testing confirmation view."
-              });
-              setIsCompleted(true);
-            } else {
-              setFormData(initialFormData);
-              setIsCompleted(false);
-            }
-          }
-        }}
-        className="py-2 text-center bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer border-t border-slate-200 min-h-[16px]"
-      />
 
       <Footer />
       <FloatingCallButton />
