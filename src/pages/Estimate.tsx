@@ -183,11 +183,9 @@ const Estimate = () => {
     setIsSubmitting(true);
 
     try {
-      const promises = [];
-
       // Only trigger FormSubmit if they build gunite pools
       if (formData.buildsGunite === "yes") {
-        promises.push(fetch("https://formsubmit.co/ajax/harchit23@gmail.com", {
+        const response = await fetch("https://formsubmit.co/ajax/harchit23@gmail.com", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -205,23 +203,10 @@ const Estimate = () => {
             "_honey": "",
             "_captcha": "false"
           })
-        }));
+        });
+        
+        if (!response.ok) throw new Error("Failed to send lead details.");
       }
-
-      // Always trigger the webhook for tracking purposes
-      promises.push(fetch("https://hook.us1.make.com/qocevju1ec8yt0ov1y5pclm6gc5itsls", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          ...formData,
-          source: "Pool Builders Program",
-          submittedAt: new Date().toISOString()
-        })
-      }));
-
-      await Promise.all(promises);
 
       setIsSubmitting(false);
       setIsProcessing(true);
