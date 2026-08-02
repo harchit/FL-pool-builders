@@ -313,7 +313,7 @@ const Estimate = () => {
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight max-w-4xl drop-shadow-md">
-            <span className="text-[#7AD1E4]">Florida Solo Pool Builders Program</span> <br/>
+            <span>Florida Solo Pool Builders Program</span> <br/>
             APPLY BELOW
           </h1>
 
@@ -441,21 +441,21 @@ const Estimate = () => {
                     Who's the decision maker?
                   </h2>
 
-                  <div className="space-y-1">
-                    <Label htmlFor="firstName" className="text-slate-700 font-semibold text-sm">First Name</Label>
-                    <Input 
-                      id="firstName" 
-                      name="firstName"
-                      placeholder="John" 
-                      required 
-                      autoComplete="given-name"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      className="rounded-xl py-2.5 h-11 text-sm" 
-                    />
-                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="firstName" className="text-slate-700 font-semibold text-sm">First Name</Label>
+                      <Input 
+                        id="firstName" 
+                        name="firstName"
+                        placeholder="John" 
+                        required 
+                        autoComplete="given-name"
+                        value={formData.firstName}
+                        onChange={handleInputChange}
+                        className="rounded-xl py-2.5 h-11 text-sm" 
+                      />
+                    </div>
 
-                  <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <Label htmlFor="phone" className="text-slate-700 font-semibold text-sm">Phone Number</Label>
                       <Input 
@@ -469,8 +469,9 @@ const Estimate = () => {
                         value={formData.phone}
                         onChange={handleInputChange}
                         className="rounded-xl py-2.5 h-11 text-sm" 
-                    />
+                      />
                     </div>
+
                     <div className="space-y-1">
                       <Label htmlFor="zipCode" className="text-slate-700 font-semibold text-sm">Zip Code</Label>
                       <Input 
