@@ -432,7 +432,7 @@ const Estimate = () => {
               ) : (
                 <form onSubmit={handleSubmit} className="flex-1 flex flex-col gap-4">
                   <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug">
-                    Contact details
+                    Who's the decision maker?
                   </h2>
 
                   <div className="space-y-1">
