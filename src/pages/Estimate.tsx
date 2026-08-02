@@ -286,7 +286,7 @@ const Estimate = () => {
           <div className="flex flex-col items-center">
             <div className="flex items-center gap-3 group">
               <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center p-1 shadow-lg overflow-hidden border border-white/20">
-                <img src="/logo-new.jpg" alt="Estimate Hub Logo" className="h-full w-full object-contain scale-[1.65]" />
+                <img src="/estimate.png" alt="Estimate Hub Logo" className="h-full w-full object-contain scale-[1.65]" />
               </div>
               <div className="flex flex-col text-left">
                 <span className="text-xl font-extrabold text-white tracking-tight leading-none mb-0.5">
