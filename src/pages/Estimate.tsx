@@ -277,7 +277,7 @@ const Estimate = () => {
     {
       icon: CheckCircle2,
       title: "Deal Closings",
-      description: "You provide leads with a full proposal and quote, and we take a percentage of the contract value at close, using the customer's initial deposit."
+      description: "You provide leads with a full proposal and quote, and we take a percentage of the contract value at close"
     }
   ];
 
