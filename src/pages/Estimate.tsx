@@ -47,7 +47,7 @@ const SESSION_STORAGE_KEY = "pool_builders_program_state";
 const initialFormData = {
   buildsGunite: "",
   capacity: "",
-  licensed: "",
+  radius: "",
   market: "",
   firstName: "",
   phone: ""
@@ -126,13 +126,10 @@ const Estimate = () => {
     },
     {
       id: 3,
-      title: "Are you a licensed?",
-      field: "licensed",
-      type: "options",
-      options: [
-        { label: "Yes", value: "yes" },
-        { label: "Not yet, working on it", value: "no-working-on-it" }
-      ]
+      title: "How large a radius do you serve? (miles)",
+      field: "radius",
+      type: "text",
+      placeholder: "e.g. 50"
     },
     {
       id: 4,
@@ -192,7 +189,7 @@ const Estimate = () => {
           "Phone": formData.phone,
           "Builds Gunite": formData.buildsGunite,
           "Monthly Capacity": formData.capacity,
-          "Licensed": formData.licensed,
+          "Service Radius": formData.radius,
           "Service Market": formData.market,
           "_honey": "",
           "_captcha": "false"
