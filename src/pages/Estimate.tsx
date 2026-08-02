@@ -517,7 +517,7 @@ const Estimate = () => {
       {/* How It Works Section */}
       <section className="pt-2 pb-20 bg-white">
         <div className="max-w-6xl mx-auto px-6 flex flex-col items-center">
-          <div className="flex flex-col items-center mb-10 text-center">
+          <div className="flex flex-col items-center mb-4 text-center">
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">How it works</h2>
           </div>
 
