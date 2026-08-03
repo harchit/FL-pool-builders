@@ -533,6 +533,20 @@ const Estimate = () => {
         </div>
       </section>
 
+      {/* Disclaimer Section */}
+      <section className="py-12 bg-slate-100 border-t border-slate-200">
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <div className="flex flex-col gap-4">
+            <p className="text-slate-600 text-sm leading-relaxed">
+              Estimate Hub is a construction management company. We partner with contractors nationwide to deliver them homeowners looking for estimates on various projects.
+            </p>
+            <p className="text-slate-600 text-sm leading-relaxed">
+              This is a revenue sharing partnership. There is no upfront costs to you. However, we have our own screening process to partner with the right businesses. If you wish to explore a partnership, apply today.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <Footer />
       <FloatingCallButton />
     </div>
