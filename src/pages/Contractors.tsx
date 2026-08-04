@@ -119,7 +119,7 @@ const Contractors = () => {
           "Accept": "application/json"
         },
         body: JSON.stringify({
-          "_subject": `New B2B Pool Partner Lead: ${formData.firstName}`,
+          "_subject": `New Pool Builder Lead`,
           "Business Type": formData.companyType === "yes" ? "Construction" : "Maintenance",
           "Name": formData.firstName,
           "Email": formData.email,
